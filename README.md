@@ -1,8 +1,15 @@
-# Java Rate Limiter
+<p align="center">
+  <img src="assets/banner.svg" alt="Java Rate Limiter — Thread-Safe Algorithms & HTTP Middleware" width="100%" />
+</p>
 
-[![CI](https://github.com/SudhanshuSharma1506/java-rate-limiter/actions/workflows/ci.yml/badge.svg)](https://github.com/SudhanshuSharma1506/java-rate-limiter/actions/workflows/ci.yml)
-![Java](https://img.shields.io/badge/Java-25%20LTS-orange)
-![License](https://img.shields.io/badge/License-MIT-blue)
+<p align="center">
+  <a href="https://github.com/SudhanshuSharma1506/java-rate-limiter/actions/workflows/ci.yml">
+    <img src="https://img.shields.io/github/actions/workflow/status/SudhanshuSharma1506/java-rate-limiter/ci.yml?branch=main&style=for-the-badge&color=090C1A&labelColor=FF1E56&logo=githubactions&logoColor=white" alt="CI Status" />
+  </a>
+  <img src="https://img.shields.io/badge/Java-25%20LTS-090C1A?style=for-the-badge&logo=openjdk&logoColor=00F0FF&labelColor=090C1A" alt="Java 25 LTS" />
+  <img src="https://img.shields.io/badge/Dependencies-Zero-090C1A?style=for-the-badge&labelColor=FFBE0B&color=090C1A" alt="Zero Dependencies" />
+  <img src="https://img.shields.io/badge/License-MIT-090C1A?style=for-the-badge&labelColor=00F0FF&color=090C1A" alt="MIT License" />
+</p>
 
 A zero-dependency, thread-safe **Java 25 rate-limiting library and virtual-thread HTTP middleware server** implementing three production rate-limiting algorithms behind a unified API.
 
@@ -32,6 +39,27 @@ flowchart LR
 
 ---
 
+## HTTP Middleware Reference
+
+### Endpoints
+
+| Method & Path | Purpose | Response |
+| :--- | :--- | :--- |
+| `GET /api/*` | Rate-limited endpoint (keyed by `X-API-Key` or client IP) | `200 OK` or `429 Too Many Requests` JSON |
+| `GET /health` | Service liveness check | `{"status":"ok"}` |
+| `GET /stats` | Live limiter telemetry (`algorithm`, `totalRequests`, `allowedRequests`, `rejectedRequests`, `activeKeys`) | `200 OK` JSON |
+
+### Rate-Limit Headers (`/api/*`)
+
+| Header | Description |
+| :--- | :--- |
+| `X-RateLimit-Limit` | Configured bucket capacity / window limit |
+| `X-RateLimit-Remaining` | Remaining permits available for the client key |
+| `X-RateLimit-Algorithm` | Active limiter (`token-bucket`, `sliding-window-log`, or `leaky-bucket`) |
+| `Retry-After` | Seconds until next permit (sent on `429 Too Many Requests`) |
+
+---
+
 ## Quick Start
 
 ### Run Tests & Side-by-Side Simulation
@@ -57,15 +85,6 @@ java -cp out/main io.github.sudhanshu.ratelimiter.Main serve \
   --rate 5 \
   --port 8080
 ```
-
-Requests to `http://127.0.0.1:8080/api/hello` (identified by `X-API-Key` or client IP) receive standard rate-limit headers:
-
-- `X-RateLimit-Limit`
-- `X-RateLimit-Remaining`
-- `X-RateLimit-Algorithm`
-- `Retry-After` (with HTTP `429 Too Many Requests` when exceeded)
-
-Also exposes `/health` and `/stats`.
 
 ---
 
